@@ -49,7 +49,7 @@ test(p2_example) :-
   p2(Ids, Ans),
   assertion(Ans == 193050).
 
-test(p1) :-
+test(p2) :-
   input(Ids),
   p2(Ids, Ans),
   assertion(Ans == 93999312).
