@@ -4,11 +4,7 @@
 :- use_module(library(pio)).
 
 ids([]) --> eos, !.
-ids([Int|Ids]) -->
-  integer(Int),
-  ("\n"; ""),
-  !,
-  ids(Ids).
+ids([Int|Ids]) --> integer(Int), ("\n"; ""), !, ids(Ids).
 
 input(Ids) :- phrase_from_file(ids(Ids), 'inputs/d01.txt').
 
@@ -17,7 +13,7 @@ input(Ids) :- phrase_from_file(ids(Ids), 'inputs/d01.txt').
 %  sorted by `Count` in an ascending order.
 %  Uses DCG syntax to pass state between calls to emulate |>.
 %  Call with `phrase(counted_ids, Input, Output)`.
-counted_ids --> call(msort), call(clumped), call(transpose_pairs).
+counted_ids --> msort, clumped, transpose_pairs.
 
 p1(Ids, Res) :-
   phrase(counted_ids, Ids, CountedIds),
