@@ -5,8 +5,8 @@
 :- use_module(library(dicts)).
 :- use_module(library(readutil)).
 
-%% read_input(-Program).
-read_input(Program) :-
+%% input(-Program).
+input(Program) :-
   read_file_to_string('inputs/d02.txt', Line, []),
   split_string(Line, "", "\n", [ProgramStr]),
   string_chars(ProgramStr, Program).
@@ -90,25 +90,34 @@ p2(Program, MaxSteps) :- max_program(Program, _, MaxSteps).
 
 :- begin_tests(d02).
 
-% TODO:
-% test(p1_example) :-
-%   example_input(Ids),
-%   p1(Ids, Ans),
-%   assertion(Ans == 186276).
+test(p1_example) :-
+  p1([o, b, b, v, b], Ans1),
+  assertion(Ans1 == 16),
+  p1([r, o, y, g, b, v], Ans2),
+  assertion(Ans2 == 11),
+  p1([v, b, g, y, o, r], Ans3),
+  assertion(Ans3 == 30),
+  p1([v, v, v, v, v, v], Ans4),
+  assertion(Ans4 == 35).
 
-% test(p1) :-
-%   input(Ids),
-%   p1(Ids, Ans),
-%   assertion(Ans == 392977760).
+test(p1) :-
+  input(Program),
+  p1(Program, Ans),
+  assertion(Ans == 3880).
 
-% test(p2_example) :-
-%   example_input(Ids),
-%   p2(Ids, Ans),
-%   assertion(Ans == 193050).
+test(p2_example, [nondet]) :-
+  p2([r, y, b, r, y, b], Ans1),
+  assertion(Ans1 == 32),
+  p2([v, r, v, b, v, g], Ans2),
+  assertion(Ans2 == 33),
+  p2([g, r, o, o, v, y, y, o, y, o], Ans3),
+  assertion(Ans3 == 55),
+  p2([r, o, y, g, b, v, r, o, y, g, b, v, r, o, y, g, b, v], Ans4),
+  assertion(Ans4 == 103).
 
-% test(p2) :-
-%   input(Ids),
-%   p2(Ids, Ans),
-%   assertion(Ans == 93999312).
+test(p2, [nondet]) :-
+  input(Program),
+  p2(Program, Ans),
+  assertion(Ans == 6391).
 
 :- end_tests(d02).
