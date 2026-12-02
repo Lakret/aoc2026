@@ -41,9 +41,8 @@ p1(Program, Steps) :- p1(Program, r, Steps).
 p1([], _, 0).
 p1([End | Rest], Start, Steps) :-
   step(Start, End, Step),
-  Steps #= Step + RemainingSteps,
-  p1(Rest, End, RemainingSteps).
-
+  p1(Rest, End, RemainingSteps),
+  Steps #= Step + RemainingSteps.
 
 % Part 2
 
@@ -82,6 +81,29 @@ max_program_(Colors, Pos, [Color | Rest], Steps) :-
   ),
   max_program_(NewColors, Color, Rest, RemainingSteps),
   Steps #= RemainingSteps + Step.
+
+max_program2(OldProgram, Program, Steps) :-
+  findall(
+    Color,
+    (
+      member(Color, [r, v, b, g, y, o]),
+      member(Color, OldProgram)
+    ),
+    Program
+  ),
+  p1(Program, Steps).
+
+% even faster way to do it is by observing that there is an optimal order of choosing colors,
+% by choosing a color that is available and repeating that color until we exhaust it,
+% we get the maximum amount of steps between two colors when those colors are identical - the full circle, 6.
+% so we get roughly:
+%   x colors with non-zero counts
+%   always switch colors in decreasing Pos in pos(Color, Pos) order:  [r, v, b, g, y, o]
+%   for color in [r, v, b, g, y, o]:
+%     res += 6 * count(color, OldProgram) + step(prev_color, color)
+%     prev_color = color
+%
+
 
 %% p2(+Program, -MaxSteps).
 %  Returns the maximum number of steps `MaxSteps` achievable
