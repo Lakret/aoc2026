@@ -25,12 +25,12 @@ def p1(program: list[str]):
 # ["r", ..(reverse of _ORDER without "r")]
 _MAX_ORDER = ["r", *_ORDER[::-1][:-1]]
 
-# TODO: almost right, this returns 6392 instead of 6391
+
 def p2(program: list[str]):
     counts = Counter(program)
     steps, prev_color = 0, "r"
     for color in _MAX_ORDER:
         if counts[color] > 0:
            steps += _CYCLE * (counts[color] - 1) + step(prev_color, color)
-        prev_color = color
+           prev_color = color
     return steps
