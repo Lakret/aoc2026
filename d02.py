@@ -34,3 +34,14 @@ def p2(program: list[str]):
            steps += _CYCLE * (counts[color] - 1) + step(prev_color, color)
            prev_color = color
     return steps
+
+
+def test_p1():
+    program = read_input()
+    assert p1(list("obbvb")) == 16
+    assert p1(program) == 3880
+
+def test_p2():
+    program = read_input()
+    assert p2(list("rybryb")) == 32
+    assert p2(program) == 6391
