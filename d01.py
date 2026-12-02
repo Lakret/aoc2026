@@ -4,8 +4,7 @@ from collections import Counter
 
 def parse_input() -> list[int]:
     with open("inputs/d01.txt", "r") as f:
-        lines = f.readlines()
-        return list(map(int, lines))
+        return list(map(int, f.readlines()))
 
 def p1(input: Iterable[int]) -> int:
     return math.prod([id for (id, _count) in Counter(input).most_common(3)])
