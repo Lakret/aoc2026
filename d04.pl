@@ -1,6 +1,10 @@
+% The key idea is to split the given barcode in chunks of length N
+% and check if all chunks can be unified with each other. If that holds, we found our instructions length.
+% To solve the task, we just need to test all Ns between 1 and length of the barcode. This ends up being O(N^2).
+% If we were to use the built-in DFS to search for each char, we would end up with complexity O(7^N),
+% which would never terminate.
 :- use_module(library(clpfd)).
 :- use_module(library(readutil)).
-:- use_module(library(yall)).
 
 input(Input) :-
   read_file_to_string('inputs/d04.txt', Input0, []),
