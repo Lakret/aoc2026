@@ -2,6 +2,8 @@
 :- ensure_loaded(d05).
 :- begin_tests(d05).
 
+test_buttons([btn(9), '*'(9), '/'(2), (1->9), oct, bksp]).
+
 test(p1_test_buttons, true(Answer == 4268)) :-
   test_buttons(Buttons),
   p1(Buttons, Answer).

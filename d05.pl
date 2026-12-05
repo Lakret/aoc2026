@@ -18,22 +18,10 @@ button('->'(Arg1, Arg2)) --> integer(Arg1), "->", integer(Arg2).
 
 %% press(+State0, +Button, -State1).
 %  Pressing `Button` when `State0` is displayed shows `State1`.
-press(0, '*'(_), 0) :- !.
-press(S0, '*'(X), S1) :-
-  S1 #= S0 * X,
-  S1 < 10000.
-
-press(S0, '/'(X), S1) :-
-  S0 #> 0,
-  S1 #= S0 div X.
-
-press(0, btn(X), X) :- !.
-press(S0, btn(X), S1) :-
-  number_string(S0, S0Str),
-  number_string(X, XStr),
-  string_concat(S0Str, XStr, S1Str),
-  number_string(S1, S1Str),
-  S1 < 10000.
+press(S0, '*'(X), S1) :- S1 #= S0 * X, S1 < 10000.
+press(S0, '/'(X), S1) :- S0 #> 0,S1 #= S0 div X.
+press(S0, btn(X), S1) :- S1 #= S0 * 10 + X, S1 < 10000.
+press(S0, bksp, S1) :- S1 #= S0 div 10.
 
 press(S0, '->'(Arg1, Arg2), S1) :-
   number_string(S0, S0Str),
@@ -47,9 +35,6 @@ press(S0, oct, S1) :-
   format(string(S), '~8r', [S0]),
   number_string(S1, S),
   S1 < 10000.
-
-press(S0, bksp, S1) :-
-  S1 #= S0 div 10.
 
 %% next_states(+InitState, +Buttons, -NextState).
 %  Provides choice points for pressing any button in the `Buttons` list
@@ -102,5 +87,3 @@ iterate_while(Buttons, InitStates, Acc, AllStates) :-
 p2(Buttons, Ans) :-
   iterate_while(Buttons, AllStates),
   sum_list(AllStates, Ans).
-
-test_buttons([btn(9), '*'(9), '/'(2), (1->9), oct, bksp]).
