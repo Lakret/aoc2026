@@ -1,4 +1,5 @@
-:- use_module(library(clpfd)).
+% It turned out that clpfd is not sufficient here and we should use clpqr instead
+:- use_module(library(clpq)).
 :- use_module(library(dcg/basics)).
 :- use_module(library(pairs)).
 
@@ -45,24 +46,23 @@ uninitialized_point(point(_, _)).
 solve(Constraints, Target, point(X, Y)) :-
   init_dict(Constraints, Dict),
   maplist(post_constraint(Dict), Constraints),
-  get_dict(Target, Dict, point(X, Y)),
-  labeling([], [X, Y]).
+  get_dict(Target, Dict, point(X, Y)).
 
 post_constraint(Dict, c(Var, at(X, Y))) :-
   get_dict(Var, Dict, point(VX, VY)),
-  VX #= X,
-  VY #= Y.
+  {VX = X, VY = Y}.
 post_constraint(Dict, c(Var, between(VarX, VarY))) :-
   get_dict(Var, Dict, point(VX, VY)),
   get_dict(VarX, Dict, point(VxX, VxY)),
   get_dict(VarY, Dict, point(VyX, VyY)),
-  VX #= (VxX + VyX) div 2,
-  VY #= (VxY + VyY) div 2.
+  {VX = (VxX + VyX) / 2, VY = (VxY + VyY) / 2}.
 post_constraint(Dict, c(Var, shift(VarX, DX, DY))) :-
   get_dict(Var, Dict, point(VX, VY)),
   get_dict(VarX, Dict, point(VxX, VxY)),
-  VX #= VxX + DX,
-  VY #= VxY + DY.
+  {VX = VxX + DX, VY = VxY + DY}.
 
 p1(Input, X, Y) :-
   solve(Input, 'SHOVEL', point(X, Y)).
+
+p2(Input, X, Y) :-
+  solve(Input, 'X', point(X, Y)).
