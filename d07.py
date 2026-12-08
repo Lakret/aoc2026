@@ -38,52 +38,40 @@ def _parse_xy(xy: str) -> tuple[int, int]:
     return (x, y)
 
 
-def vars(constraint) -> list[str]:
-    match constraint:
-        case ("at", var, _):
-            return [var]
-        case ("between", var1, var2, var3):
-            return [var1, var2, var3]
-        case ("shift", var1, var2, _):
-            return [var1, var2]
-        case _:
-            raise RuntimeError(f"unknown constraint {constraint}")
+def point(name: str):
+    return Real(f"{name}_x"), Real(f"{name}_y")
 
 
 def build_solver(constraints: list[tuple]) -> Solver:
-    d = {subvar(var, coord): Real(subvar(var, coord)) for c in constraints for var in vars(c) for coord in ["x", "y"]}
-
     solver = Solver()
     for constraint in constraints:
         match constraint:
             case ("at", var, (x, y)):
-                vx, vy = d[subvar(var, "x")], d[subvar(var, "y")]
+                vx, vy = point(var)
                 solver.add(vx == x)
                 solver.add(vy == y)
             case ("shift", var1, var2, (dx, dy)):
-                v1x, v1y = d[subvar(var1, "x")], d[subvar(var1, "y")]
-                v2x, v2y = d[subvar(var2, "x")], d[subvar(var2, "y")]
+                v1x, v1y = point(var1)
+                v2x, v2y = point(var2)
                 solver.add(v1x == v2x + dx)
                 solver.add(v1y == v2y + dy)
             case ("between", var1, var2, var3):
-                v1x, v1y = d[subvar(var1, "x")], d[subvar(var1, "y")]
-                v2x, v2y = d[subvar(var2, "x")], d[subvar(var2, "y")]
-                v3x, v3y = d[subvar(var3, "x")], d[subvar(var3, "y")]
+                v1x, v1y = point(var1)
+                v2x, v2y = point(var2)
+                v3x, v3y = point(var3)
                 solver.add(v1x == (v2x + v3x) / 2)
                 solver.add(v1y == (v2y + v3y) / 2)
+            case _:
+                raise RuntimeError(f"unknown constraint {constraint}")
     return solver
-
-
-def subvar(var: str, coord: str):
-    return f"{var}_{coord}"
 
 
 def solve(constraints, var) -> tuple[int, int]:
     solver = build_solver(constraints)
     solver.check()
     model = solver.model()
-    x, y = model[Real(subvar(var, "x"))], model[Real(subvar(var, "y"))]
-    return (x, y)
+    x, y = point(var)
+    return (model[x], model[y])
 
 
 def p1(constraints) -> tuple[int, int]:
