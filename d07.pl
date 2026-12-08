@@ -31,23 +31,30 @@ all_upper([H|T]) -->
   all_upper(T).
 all_upper([]) --> [].
 
+
+solve(Constraints, Target, point(X, Y)) :-
+  % we need to create a shared data structure to make sure that the logic variables are reused
+  init_dict(Constraints, Dict),
+  % assert all constraints using variables from the dict
+  maplist(post_constraint(Dict), Constraints),
+  % unify the dict entry with the answer
+  get_dict(Target, Dict, point(X, Y)).
+
 init_dict(Constraints, Dict) :-
+  % each variable encountered in our constraints gets a dict entry with point(_X, _Y)
   setof(VarName, C^(member(C, Constraints), vars(C, VarName)), VarNames),
   pairs_keys_values(Pairs, VarNames, Points),
   maplist(uninitialized_point, Points),
   dict_pairs(Dict, points, Pairs).
 
+% extracts all variable names encountered in a give constraint
 vars(c(Var, at(_, _)), Var).
 vars(c(A, between(B, C)), Var) :- member(Var, [A, B, C]).
 vars(c(A, shift(B, _, _)), Var) :- member(Var, [A, B]).
 
 uninitialized_point(point(_, _)).
 
-solve(Constraints, Target, point(X, Y)) :-
-  init_dict(Constraints, Dict),
-  maplist(post_constraint(Dict), Constraints),
-  get_dict(Target, Dict, point(X, Y)).
-
+% assert CLPQ constraints on the given variables
 post_constraint(Dict, c(Var, at(X, Y))) :-
   get_dict(Var, Dict, point(VX, VY)),
   {VX = X, VY = Y}.
