@@ -4,8 +4,9 @@ To try in IPython:
 ```
 uv tool install --with z3-solver ipython
 ipython> from d07 import *
-ipython> p1()
-ipython> p2()
+ipython> constraints = read_input()
+ipython> p1(constraints)
+ipython> p2(constraints)
 ```
 
 Run with:
@@ -39,6 +40,8 @@ def _parse_xy(xy: str) -> tuple[int, int]:
 
 
 def point(name: str):
+    # using Real here is the key to find the correct answer;
+    # Z3 finds an answer with Int variables, but it's not correct
     return Real(f"{name}_x"), Real(f"{name}_y")
 
 
