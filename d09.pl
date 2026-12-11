@@ -224,21 +224,13 @@ col_constraint(ColId, Trace) :-
 % applies horizontal neighbour-based constraints to the FD variable
 % in Dict under the key `Id`
 horizontal_constraint(Dict, Id) :-
-  dimensions(_, MaxColId),
   coords(RowId, ColId, Id),
-  ColId > 1,
-  ColId < MaxColId,
-  LeftColId is ColId - 1,
-  coords(RowId, LeftColId, LeftId),
-  RightColId is ColId + 1,
-  coords(RowId, RightColId, RightId),
-  get_dict(LeftId, Dict, Left),
-  get_dict(RightId, Dict, Right),
-  get_dict(Id, Dict, Middle),
-  horizontal_constraint(Left, Middle, Right).
-% we should return true in case one of the conditions is violated still,
-% since we don't want to fail maplist
-horizontal_constraint(_, _).
+  neighbours_in_dict(Dict, RowId, ColId, _, _, Left, Right),
+  (
+    Left \== nil, Right \== nil, get_dict(Id, Dict, Middle) ->
+      horizontal_constraint(Left, Middle, Right);
+    true
+  ).
 
 horizontal_constraint(Left, Middle, Right) :-
   code('-', Dash),
@@ -249,19 +241,13 @@ horizontal_constraint(Left, Middle, Right) :-
 % applies vertical neighbour-based constraints to the FD variable
 % in Dict under the key `Id`
 vertical_constraint(Dict, Id) :-
-  dimensions(MaxRowId, _),
   coords(RowId, ColId, Id),
-  RowId > 1,
-  RowId < MaxRowId,
-  TopRowId is RowId - 1,
-  coords(TopRowId, ColId, TopId),
-  BottomRowId is RowId + 1,
-  coords(BottomRowId, ColId, BottomId),
-  get_dict(TopId, Dict, Top),
-  get_dict(BottomId, Dict, Bottom),
-  get_dict(Id, Dict, Middle),
-  vertical_constraint(Top, Middle, Bottom).
-vertical_constraint(_, _).
+  neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, _, _),
+  (
+    Top \== nil, Bottom \== nil, get_dict(Id, Dict, Middle) ->
+      vertical_constraint(Top, Middle, Bottom);
+    true
+  ).
 
 vertical_constraint(Top, Middle, Bottom) :-
   code('|', Pipe),
