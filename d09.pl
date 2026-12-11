@@ -97,11 +97,33 @@ traces_vars(Dict) :-
 % neighbour-based constraints
 apply_neighbour_constraints(Dict) :-
   dict_keys(Dict, Ids),
-  maplist(horizontal_constraint(Dict), Ids),
-  maplist(vertical_constraint(Dict), Ids),
+  maplist(shared_edge_constraints(Dict), Ids),
   maplist(obstruction_constraint(Dict), Ids),
   findall(pos(RowId, ColId, Ch), (pos(RowId, ColId, Ch), Ch \== '#'), Known),
   maplist(known_constraint(Dict), Known).
+
+% Check each shared edge once, from the left or top tile.
+shared_edge_constraints(Dict, Id) :-
+  coords(RowId, ColId, Id),
+  get_dict(Id, Dict, Trace),
+  RightCol is ColId + 1,
+  BottomRow is RowId + 1,
+  coords(RowId, RightCol, RightId),
+  coords(BottomRow, ColId, BottomId),
+  (
+    get_dict(RightId, Dict, Right) ->
+      trace_set(['-', 'F', 'L'], East),
+      trace_set(['-', '7', 'J'], West),
+      (Trace in_set East) #<==> (Right in_set West);
+    true
+  ),
+  (
+    get_dict(BottomId, Dict, Bottom) ->
+      trace_set(['|', 'F', '7'], South),
+      trace_set(['|', 'L', 'J'], North),
+      (Trace in_set South) #<==> (Bottom in_set North);
+    true
+  ).
 
 
 neighbours(RowId, ColId, TopRow, BottomRow, LeftCol, RightCol) :-
@@ -133,35 +155,35 @@ known_constraint(Dict, pos(RowId, ColId, '|')) :-
   neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, Left, Right),
   trace_in(['7', 'J', '|'], Left),
   trace_in(['F', 'L', '|'], Right),
-  trace_in(['L', 'J', '|'], Top),
-  trace_in(['7', 'F', '|'], Bottom).
+  trace_in(['F', '7', '|'], Top),
+  trace_in(['L', 'J', '|'], Bottom).
 
 known_constraint(Dict, pos(RowId, ColId, 'F')) :-
   neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, Left, Right),
   trace_in(['7', 'J', '|'], Left),
   trace_in(['7', 'J', '-'], Right),
   trace_in(['L', 'J', '-'], Top),
-  trace_in(['7', 'F', '|'], Bottom).
+  trace_in(['L', 'J', '|'], Bottom).
 
 known_constraint(Dict, pos(RowId, ColId, '7')) :-
   neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, Left, Right),
   trace_in(['F', 'L', '-'], Left),
   trace_in(['F', 'L', '|'], Right),
   trace_in(['L', 'J', '-'], Top),
-  trace_in(['7', 'F', '|'], Bottom).
+  trace_in(['L', 'J', '|'], Bottom).
 
 known_constraint(Dict, pos(RowId, ColId, 'L')) :-
   neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, Left, Right),
   trace_in(['7', 'J', '|'], Left),
   trace_in(['7', 'J', '-'], Right),
-  trace_in(['L', 'J', '|'], Top),
+  trace_in(['F', '7', '|'], Top),
   trace_in(['7', 'F', '-'], Bottom).
 
 known_constraint(Dict, pos(RowId, ColId, 'J')) :-
   neighbours_in_dict(Dict, RowId, ColId, Top, Bottom, Left, Right),
   trace_in(['F', 'L', '-'], Left),
   trace_in(['F', 'L', '|'], Right),
-  trace_in(['L', 'J', '|'], Top),
+  trace_in(['F', '7', '|'], Top),
   trace_in(['7', 'F', '-'], Bottom).
 
 %% trace_set(+Chars, -Set).
@@ -250,28 +272,25 @@ vertical_constraint(Top, Middle, Bottom) :-
 obstruction_constraint(Dict, Id) :-
   get_dict(Id, Dict, Current),
   coords(RowId, ColId, Id),
-  Left is RowId - 1,
-  Right is RowId + 1,
-  Top is ColId - 1,
-  Bottom is ColId + 1,
+  neighbours(RowId, ColId, Top, Bottom, Left, Right),
   trace_set(['F', 'L', '|'], LeftCodes),
-  trace_set(['7', 'L', '|'], RightCodes),
+  trace_set(['7', 'J', '|'], RightCodes),
   trace_set(['F', '7', '-'], TopCodes),
   trace_set(['L', 'J', '-'], BottomCodes),
   (
-    pos(Left, ColId, "#") -> Current in_set LeftCodes;
+    pos(RowId, Left, '#') -> Current in_set LeftCodes;
     true
   ),
   (
-    pos(Right, ColId, "#") -> Current in_set RightCodes;
+    pos(RowId, Right, '#') -> Current in_set RightCodes;
     true
   ),
   (
-    pos(RowId, Top, "#") -> Current in_set TopCodes;
+    pos(Top, ColId, '#') -> Current in_set TopCodes;
     true
   ),
   (
-    pos(RowId, Bottom, "#") -> Current in_set BottomCodes;
+    pos(Bottom, ColId, '#') -> Current in_set BottomCodes;
     true
   ).
 
@@ -284,18 +303,27 @@ visualize(Dict) :-
   dimensions(MaxRowId, MaxColId),
   visualize(Dict, 1, 1, MaxRowId, MaxColId).
 
-visualize(_, Row, MaxCol, MaxRow, MaxCol) :- Row > MaxRow.
+visualize(_, Row, _, MaxRow, _) :-
+  Row > MaxRow,
+  !.
 visualize(Dict, Row, Col, MaxRow, MaxCol) :-
   Col > MaxCol,
+  !,
   nl,
   NextRow is Row + 1,
   visualize(Dict, NextRow, 1, MaxRow, MaxCol).
 visualize(Dict, Row, Col, MaxRow, MaxCol) :-
   coords(Row, Col, Id),
   (
-    (get_dict(Id, Dict, Code), code(Trace, Code)) -> write(Trace);
+    (get_dict(Id, Dict, Code), integer(Code), code(Trace, Code)) -> write(Trace);
     pos(Row, Col, Ch) -> write(Ch);
     write('.')
   ),
   NextCol is Col + 1,
   visualize(Dict, Row, NextCol, MaxRow, MaxCol).
+
+% ?- traces_vars(Dict), visualize(Dict).
+
+% print_time(Time) :-
+%   trace_vars(Dict),
+%   !,
