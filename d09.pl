@@ -324,6 +324,37 @@ visualize(Dict, Row, Col, MaxRow, MaxCol) :-
 
 % ?- traces_vars(Dict), visualize(Dict).
 
-% print_time(Time) :-
-%   trace_vars(Dict),
-%   !,
+print_time(Time) :-
+  traces_vars(Dict),
+  !,
+  findall(
+    pos(RowId, ColId, Trace),
+    (get_dict(Id, Dict, Code), integer(Code), code(Trace, Code), coords(RowId, ColId, Id)),
+    DeducedPositions
+  ),
+  maplist(print_time, DeducedPositions, DeducedTimes),
+  findall(
+    pos(RowId, ColId, Trace),
+    (pos(RowId, ColId, Trace), Trace \== '#'),
+    KnownPositions
+  ),
+  maplist(print_time, KnownPositions, KnownTimes),
+  append(DeducedTimes, KnownTimes, AllTimes),
+  sum_list(AllTimes, Time).
+
+print_time(pos(RowId, ColId, Trace), Time) :-
+  print_time(Trace, TraceTime),
+  print_time(RowId, ColId, PositionTime),
+  Time is TraceTime * PositionTime.
+
+% shape component
+print_time('|', 2).
+print_time('-', 3).
+print_time('F', 5).
+print_time('7', 7).
+print_time('L', 11).
+print_time('J', 13).
+
+% position component
+print_time(Row, Col, Time) :-
+  Time is 1 + (Row - 1) + (Col - 1) * 1000.
